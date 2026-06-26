@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프로모션 운영 캘린더</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>.compact-mode .product-info{height:auto}</style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">HOONJANG · MD TOOL</p>
+      <h1>프로모션 운영 캘린더</h1>
+      <p class="subtitle">상품별 · 플랫폼별 행사 일정과 판매가를 한눈에 관리하세요.</p>
+    </div>
+    <div class="status-card"><span class="status-dot"></span><div><b id="eventCount">0건 운영 중</b><small id="savedAt">자동 저장 준비됨</small></div></div>
+  </header>
+
+  <main>
+    <section class="panel form-panel">
+      <div class="section-title"><div><span class="step">01</span><div><h2 id="formTitle">행사 등록</h2><p>기간과 조건을 입력하면 월력에 바로 반영됩니다.</p></div></div><button id="cancelEdit" class="btn ghost hidden" type="button">수정 취소</button></div>
+      <form id="eventForm" class="event-form">
+        <input type="hidden" id="editId">
+        <label>시작일<input id="startDate" type="date" required></label>
+        <label>종료일<input id="endDate" type="date" required></label>
+        <label>상품 선택<select id="product" required></select></label>
+        <label>플랫폼 선택<select id="platform" required></select></label>
+        <label>행사 판매가<div class="input-suffix"><input id="price" type="text" inputmode="numeric" required><span>원</span></div></label>
+        <label>할인율<div class="input-suffix"><input id="discount" type="number" min="0" max="100" required><span>%</span></div></label>
+        <label class="event-name">행사명<input id="eventName" type="text" maxlength="30" required></label>
+        <label>진행상황<select id="eventStatus" required><option>확정</option><option>제안중</option><option>취소</option></select></label>
+        <button class="btn primary submit-btn" type="submit"><span>＋</span><span id="submitText">행사 등록</span></button>
+      </form>
+    </section>
+
+    <section class="panel calendar-panel">
+      <div class="calendar-toolbar">
+        <div class="month-nav"><button id="prevMonth" class="icon-btn" aria-label="이전달">‹</button><h2 id="monthTitle"></h2><button id="nextMonth" class="icon-btn" aria-label="다음달">›</button><button id="todayBtn" class="btn ghost">오늘</button></div>
+        <div class="legend"><span><i class="today-key"></i>오늘</span><span><i class="event-key"></i>행사 등록</span><span><i class="weekend-key"></i>주말</span></div>
+        <div class="view-switch" aria-label="월력 보기 방식">
+          <button id="compactView" class="active" type="button">한눈 보기</button>
+          <button id="detailView" type="button">상세 보기</button>
+        </div>
+        <div class="filters">
+          <div class="search-box">⌕<input id="productSearch" type="search" placeholder="상품명 검색"></div>
+          <select id="platformFilter"><option value="">전체 플랫폼</option></select>
+        </div>
+      </div>
+      <div id="selectedBar" class="selected-bar hidden"><b><span id="selectedCount">0</span>개 상품 선택됨</b><button id="clearSelection" class="text-btn">선택 해제</button></div>
+      <div class="table-wrap" id="tableWrap"><table id="calendarTable"><thead></thead><tbody></tbody></table></div>
+      <div class="scroll-hint">← 좌우로 스크롤하여 전체 일정을 확인하세요 →</div>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="section-title"><div><span class="step">02</span><div><h2>등록 행사 관리</h2><p>월별 행사를 수정하거나 삭제할 수 있습니다.</p></div></div>
+        <div class="file-actions"><select id="listMonthSelect" aria-label="관리 목록 월 선택" style="height:36px;min-width:126px;border:1px solid #ccd4df;border-radius:4px;background:#fff;padding:0 10px;color:#34425a;font:inherit;font-size:10px;font-weight:800;cursor:pointer"></select><label class="btn ghost file-label" style="display:inline-flex;align-items:center;justify-content:center">엑셀 업로드<input id="excelUpload" type="file" accept=".xlsx,.xls,.csv" hidden></label><button id="excelDownload" class="btn dark">엑셀 다운로드</button></div>
+      </div>
+      <div class="event-list-wrap"><table class="event-list"><thead><tr><th>행사명</th><th>진행상황</th><th>상품</th><th>플랫폼</th><th>기간</th><th>판매가</th><th>할인율</th><th>관리</th></tr></thead><tbody id="eventListBody"></tbody></table></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-icon">!</div><h3 id="modalTitle">일정 확인</h3><p id="modalMessage"></p><button id="modalClose" class="btn primary">확인</button></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
